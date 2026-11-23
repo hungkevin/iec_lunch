@@ -443,12 +443,116 @@ uv run check_next_week.py
 | v2.1 | 2026/11/20 | 時鐘量測修正（誤判 `ok` 導致補償失效，改以 `drift_ms` 判準）；階段 A 改全自動重登 | lead |
 | v2.2 | 2026/11/21 | **修正成功判定**：`tp:2` 成功為 `msg=""`；新增 `tp:0` 訂餐記錄表覆核；新增 `verify_1124.py` / `scan_booked.py`；釐清 `tp:5` 為個人授權碼非訂餐依據；§6.2 納入「預訂餐點內容」維護流程 | lead |
 | v2.3 | 2026/11/21 | 新增 `book_week.py` 批次訂餐（閘門計算、`--watch` 到點自動訂、切換時先取消後重訂）；`auth._post` 加入 5xx 重試；修正 `uid`/`eid` 參數錯用導致的 HTTP 500 | lead |
+| v2.4 | 2026/11/23 | 導入 git 版控（`.gitignore` 封鎖機密、`.gitattributes` 強制 `.cmd`/`.ps1` 為 CRLF）；README 新增 §10 版本控制 | lead |
 
 ---
 
-## 10. 附錄
+## 10. 版本控制（git）
 
-### 10.1 檔案清單
+本專案以 git 管理，儲存庫根目錄即 `C:\work\iec_lunch`，主要分支 `main`。
+
+### 10.1 受版控的檔案
+
+| 類別 | 檔案 |
+|------|------|
+| 核心程式 | `auth.py`、`book_week.py`、`shooter_1120.py`、`shooter_1124.py`、`switch_1124.py` |
+| 查詢工具 | `verify_1124.py`、`scan_booked.py`、`check_next_week.py`、`check_my_bookings.py` |
+| 測試 | `test_book_week.py` |
+| 啟動器 | `run_shooter.cmd`、`run_shooter_1124.cmd`、`run_book_week.cmd` |
+| 一次性設定 | `set_credentials.ps1`（**建立**憑證的腳本，非憑證本身） |
+| 文件 | `README.md`、`README_1120.md`、`SKILL.md` |
+| 設定 | `.gitignore`、`.gitattributes` |
+
+### 10.2 絕對不進版控的檔案（機密）
+
+| 檔案 | 原因 |
+|------|------|
+| `credentials.dpapi.json` | DPAPI 加密後的帳密 |
+| `local_storage.json` | 目前 token |
+| `storage_state.json` | Playwright 儲存的登入狀態（含 token） |
+| `.pw-profile/`、`.pw-profile_1124/` | Chrome 持久設定檔（含 cookie） |
+
+同時排除：`.uv-cache/`、`.uv-python/`、`.tmp/`、`__pycache__/`、`*.log`、
+`*_result.json`、各式頁面 dump 與 vendor 資產、探索期的一次性 probe 腳本。
+
+**驗證指令**（隨時可自我檢查是否誤洩）：
+
+```powershell
+git check-ignore -v credentials.dpapi.json local_storage.json storage_state.json
+git log --all --name-only --pretty=format: | Select-String 'credentials\.dpapi|local_storage|storage_state'
+```
+
+第一行必須印出忽略規則；第二行必須**無輸出**（代表歷史中從未出現機密）。
+
+### 10.3 換行符號（重要）
+
+`.gitattributes` 規定：
+
+```
+*.cmd / *.bat / *.ps1   -> eol=crlf
+*.py / *.md / *.json    -> eol=lf
+```
+
+**`cmd.exe` 無法正確解析只有 LF 的 `.cmd` 檔**（會把中文與參數切碎成無法辨識的指令）。
+因此 `.cmd` 一律以 CRLF 簽出，不要手動改成 LF。
+
+檢查現況：
+
+```powershell
+git ls-files --eol -- '*.cmd' '*.ps1'    # w/crlf 才是正確的
+```
+
+若發現 `w/lf`，重新簽出即可修正：
+
+```powershell
+git rm --cached -r . ; git reset --hard
+```
+
+### 10.4 日常指令
+
+```powershell
+git status                  # 看有哪些變更
+git diff                    # 看內容差異
+git add -A                  # 全部加入（機密會被 .gitignore 擋掉）
+git commit -m "說明"        # 提交
+git log --oneline -10       # 最近 10 筆
+```
+
+提交訊息慣例：`<類型>: <說明>`，類型如 `feat`（新功能）、`fix`（修正）、
+`docs`（文件）、`chore`（雜項）。例如：
+
+```
+fix: 修正時鐘量測誤判 ok 導致補償失效
+feat: 新增 book_week.py 批次訂餐與閘門計算
+docs: README 納入「預訂餐點內容」維護流程
+```
+
+### 10.5 還原與回溯
+
+```powershell
+git restore <檔案>              # 丟棄單一檔案的未提交變更
+git restore --staged <檔案>     # 取消暫存
+git checkout <commit> -- <檔案> # 取回某個版本
+git revert <commit>             # 產生一個反向 commit（安全，不改歷史）
+```
+
+### 10.6 在新機器取用
+
+```powershell
+git clone <repo> C:\work\iec_lunch
+cd C:\work\iec_lunch
+pwsh -File .\set_credentials.ps1    # 必須重跑：DPAPI 憑證無法跨機器/跨使用者
+uv run auth.py login                # 驗證登入
+uv run test_book_week.py            # 離線自我測試
+```
+
+> 憑證與 token **不在 repo 內**，所以新機器一定要重新執行 `set_credentials.ps1`。
+
+---
+
+## 11. 附錄
+
+### 11.1 檔案清單
 
 | 檔案 | 用途 |
 |------|-----|
@@ -473,7 +577,7 @@ uv run check_next_week.py
 | `.pw-profile_1124/` | Chrome 持久設定檔（🔴 勿外流） |
 | `.shooter_state_1124.json` | 執行鎖定狀態（防止重複啟動） |
 
-### 10.2 結果代碼
+### 11.2 結果代碼
 
 > **重要（成功判定）**：`doRouteBook tp:2` 的成功表示法**不是**訊息含「訂餐成功」，而是
 > **回應 `msg` 為空字串 `""`**。依據 `public.js`：
@@ -497,7 +601,7 @@ uv run check_next_week.py
 | `NO_TOKEN` | token 無效，未發射 | 重新 `auth.py login` |
 | `NO_PARA` | 取不到按鈕參數 | 驗證 rid 與頁面結構 |
 
-### 10.3 訂餐後查詢與確認（速查）
+### 11.3 訂餐後查詢與確認（速查）
 
 操作流程、維護時機與判定準則見 **§6.2 訂餐記錄確認**，此處僅列速查表。
 
@@ -521,7 +625,7 @@ uv run check_next_week.py
 > ⚠️ **`tp:5 GetRouteQR`（展示授權碼 QR）只是個人帳號的授權條碼，與是否訂餐無關**，
 > 不可作為訂餐依據。
 
-### 10.4 關鍵常數（shooter_1124.py）
+### 11.4 關鍵常數（shooter_1124.py）
 
 ```python
 SHOP = "Route 66自助B(單主)"
@@ -542,7 +646,7 @@ T_FIRE = 20:00:00
 
 ---
 
-## 11. 聯絡與責任歸屬
+## 12. 聯絡與責任歸屬
 
 - **專案負責人**：lead（DSH root agent）
 - **執行代理**：Hermes Agent（透過 `SKILL.md` 觸發）
@@ -552,4 +656,5 @@ T_FIRE = 20:00:00
 ---
 
 > 本文件為專案單一事實來源（Single Source of Truth）。任何對腳本、環境或操作流程的變更，都應同步更新本 README 與 `SKILL.md`。
+
 
