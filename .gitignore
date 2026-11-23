@@ -1,0 +1,67 @@
+# =====================================================================
+#  iService lunch shooter — ignore rules
+#  CRITICAL: the first block holds live credentials/tokens. Never commit.
+# =====================================================================
+
+# ---------- secrets: NEVER commit ----------
+credentials.dpapi.json
+local_storage.json
+storage_state.json
+.pw-profile/
+.pw-profile_*/
+*.pw-profile*/
+
+# ---------- caches / environments ----------
+.uv-cache/
+.uv-python/
+.tmp/
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+
+# ---------- runtime output (regenerated each run) ----------
+*.log
+.shooter_state*.json
+shooter_result.json
+shooter_*_result.json
+verify_1124.json
+my_bookings.json
+next_week_check.json
+rid_history.json
+week_dump.json
+window_probe*.json
+probe*.json
+click_*.json
+_burst_sim_result.json
+booked_records.*
+acl-report-*.jsonl
+
+# ---------- scratch scripts from exploration ----------
+_*.py
+*.mjs
+analyze_weeks.py
+click_r66.py
+dump_and_click.py
+dump_menu.py
+dump_week.py
+fetch_rids.py
+parse_divbook.py
+probe_window.py
+probe_window2.py
+refresh_token.py
+
+# ---------- downloaded page dumps / vendor assets ----------
+divbook_*.html
+routebook*.html
+rendered_*.html
+nextweek_*.html
+booked_*.html
+routemealdt.html
+public.js
+jquery.js
+custom.js
+style.css
+bootstrap*.css
+bootstrap.min.js
+fontawesome*.css
