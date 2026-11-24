@@ -62,7 +62,7 @@
                                                            │ localStorage 注入
                                                            │
 +----------------+      Playwright (Chrome)           +----------------------+
-| shooter_1124.py| ─────────────────────────────────► |  Chrome (headless=F) |
+| archive\shooter_1124.py| ─────────────────────────────────► |  Chrome (headless=F) |
 |                |  inject token → open page → fire   |  persistent profile  |
 |                |  concurrent burst (15×200ms)       |  .pw-profile_1124/   |
 +----------------+      tp:2 POST                     +----------------------+
@@ -80,12 +80,12 @@
 
 ### 2.2 資料流
 
-1. **憑證層**：`credentials.dpapi.json` → DPAPI `CryptUnprotectData` → `(uid, pwd)`（僅本機使用者可解密）
-2. **認證層**：`auth.api_login()` → `POST /UserLogin` → 取得 `token` → 寫入 `local_storage.json`
+1. **憑證層**：`config\credentials.dpapi.json` → DPAPI `CryptUnprotectData` → `(uid, pwd)`（僅本機使用者可解密）
+2. **認證層**：`auth.api_login()` → `POST /UserLogin` → 取得 `token` → 寫入 `config\local_storage.json`
 3. **驗證層**：`auth.token_status()` → `POST /doRouteBook tp:1` → 伺服器回應 `Valid` 欄位
 4. **瀏覽器層**：Playwright 開啟 Chrome，將 token 注入 `localStorage`，載入 `RouteBook.html?dt=2026-11-24`
 5. **發射層**：頁面內 JS 發出 15 發並發 `POST /doRouteBook tp:2`，每發帶序號 `seq`，回應依序號對回
-6. **記錄層**：`shooter_1124.log`（附加式日誌）、`shooter_1124_result.json`（結構化結果）
+6. **記錄層**：`data\logs\shooter_1124.log`（附加式日誌）、`data\results\shooter_1124_result.json`（結構化結果）
 
 ### 2.3 API 規格摘要
 
@@ -105,19 +105,19 @@
 |------|-----------|------|
 | Windows | 10 / 11 | 主機作業系統 |
 | Python | 3.10+ | 透過 `uv` 管理 |
-| uv | `C:\Users\jackh\AppData\Local\hermes\bin\uv.exe` | Python 套件與專案環境管理 |
+| uv | `%LOCALAPPDATA%\hermes\bin\uv.exe (或 PATH 上的 uv)` | Python 套件與專案環境管理 |
 | Playwright | >=1.40 | 瀏覽器自動化 |
 | Chrome (channel=chrome) | 系統安裝 | 持久設定檔模式 |
 | Node.js (Playwright 內建) | `.uv-cache\...\playwright\driver\node.exe` | Playwright 驅動程式 |
 
-### 3.2 環境變數（由 `run_shooter_1124.cmd` 設定）
+### 3.2 環境變數（由 `archive\run_shooter_1124.cmd` 設定）
 
 | 變數 | 值 | 用途 |
 |------|-----|------|
 | `UV_CACHE_DIR` | `C:\work\iec_lunch\.uv-cache` | 複用 uv 快取，避免重複安裝 |
 | `UV_PYTHON_INSTALL_DIR` | `C:\work\iec_lunch\.uv-python` | Python 安裝目錄 |
 | `TMP` / `TEMP` | `C:\work\iec_lunch\.tmp` | 臨時檔案目錄 |
-| `PLAYWRIGHT_BROWSERS_PATH` | `C:\Users\jackh\AppData\Local\ms-playwright` | 瀏覽器二進位檔路徑 |
+| `PLAYWRIGHT_BROWSERS_PATH` | `%LOCALAPPDATA%\ms-playwright` | 瀏覽器二進位檔路徑 |
 | `PYTHONUTF8` | `1` | Python UTF-8 模式 |
 | `PYTHONIOENCODING` | `utf-8` | stdin/stdout 編碼 |
 | `PYTHONUNBUFFERED` | `1` | 禁用緩衝，日誌即時顯示 |
@@ -129,7 +129,7 @@
 
 ### 3.4 權限需求
 
-- 本機 Windows 使用者 `jackh`（DPAPI 憑證僅此使用者可解密）
+- 本機 Windows 使用者（DPAPI CurrentUser 綁定，目前為 IEC840864）
 - 能夠建立子程序（Playwright 需 spawn node.exe）
 - 能夠寫入 `C:\work\iec_lunch\` 下的日誌與結果檔
 
@@ -145,15 +145,15 @@ pwsh -File .\set_credentials.ps1
 ```
 
 - 畫面會提示輸入 iService 密碼（不顯示於螢幕）
-- 密碼以 **Windows DPAPI (CurrentUser scope)** 加密，存成 `credentials.dpapi.json`
+- 密碼以 **Windows DPAPI (CurrentUser scope)** 加密，存成 `config\credentials.dpapi.json`
 - 檔案 ACL 設為僅 owner 可讀取
 - **此步驟只需執行一次**，重設密碼時再跑一次即可
 
 ### 4.2 驗證登入（不訂餐）
 
 ```powershell
-uv run auth.py login     # 自動用 DPAPI 憑證登入，儲存 token 至 local_storage.json
-uv run auth.py status    # 驗證現有 token 是否仍有效
+uv run src\auth.py login     # 自動用 DPAPI 憑證登入，儲存 token 至 config\local_storage.json
+uv run src\auth.py status    # 驗證現有 token 是否仍有效
 ```
 
 預期輸出：
@@ -164,16 +164,16 @@ uv run auth.py status    # 驗證現有 token 是否仍有效
 ### 4.3 驗證目標 rid（11/24 Route 66自助B(單主) 12:00）
 
 ```powershell
-uv run check_next_week.py
+uv run src\check_next_week.py
 ```
 
-預期在 `next_week_check.json` 中看到：
+預期在 `data\results\next_week_check.json` 中看到：
 - 2026/11/24 → `Route 66自助B(單主)` → 12:00 → rid `179575` → `blue` (enabled)
 
 ### 4.4 時鐘校準（建議但非強制）
 
 ```powershell
-uv run auth.py clock
+uv run src\auth.py clock
 ```
 
 若本地時鐘與伺服器差異超過 2 秒，建議以系統管理員身分執行：
@@ -228,13 +228,13 @@ net start w32time
 
 **結束代碼**：`0` = 全部達成；`2` = 仍有項目等待閘門（正常，屆時再跑 `--due`）。
 
-### 5.2 搶單發射器（三種模式）
+### 5.2 搶單發射器（三種模式）— 已封存（11/24 任務已完成，啟動器與腳本移至 archive\）
 
 | 模式 | 指令 | 說述 |
 |------|------|------|
-| 演練 | `.\run_shooter_1124.cmd --check-now` | 立即驗證登入、開頁、rid、時鐘，**不訂餐**。可隨時執行。 |
-| 試跑 | `.\run_shooter_1124.cmd --dry-run` | 完整流程，但在發射前 5 秒停止。**不訂餐**。 |
-| 正式 | `.\run_shooter_1124.cmd` | 19:45 登入 → 19:50 開頁 → 20:00:00 發射。**會訂餐**。整個流程 **零人工操作**（DPAPI 自動重登）。 |
+| 演練 | `.\archive\run_shooter_1124.cmd --check-now` | 立即驗證登入、開頁、rid、時鐘，**不訂餐**。可隨時執行。 |
+| 試跑 | `.\archive\run_shooter_1124.cmd --dry-run` | 完整流程，但在發射前 5 秒停止。**不訂餐**。 |
+| 正式 | `.\archive\run_shooter_1124.cmd` | 19:45 登入 → 19:50 開頁 → 20:00:00 發射。**會訂餐**。整個流程 **零人工操作**（DPAPI 自動重登）。 |
 
 ### 5.3 正式發射時程（2026/11/20）
 
@@ -247,18 +247,18 @@ net start w32time
 | 19:59:15 | `[OK] 最終檢查: token 正常` / `[OK] 目標按鈕: rid=179575` | 確認發射前狀態正常 |
 | 20:00:00 | `>>> 發射 <<<` | 發射開始 |
 | 20:00:00–20:00:03 | `[發射] #01 發送 t+  110ms 回應 t+  130ms '訂餐成功!'` | 逐發結果，帶序號 |
-| 結束 | 結果總結框 + `shooter_1124_result.json` | 確認 outcome |
+| 結束 | 結果總結框 + `data\results\shooter_1124_result.json` | 確認 outcome |
 
-> **全自動登入（階段 A）**：不再需要人工在 Chrome 視窗輸入密碼。若頁面 token 已過期，程式會自動透過 `credentials.dpapi.json`（DPAPI）重新呼叫 `UserLogin` API 取得新 token 並注入。整個流程 **19:45 → 20:00:00 完全零人工操作**。
+> **全自動登入（階段 A）**：不再需要人工在 Chrome 視窗輸入密碼。若頁面 token 已過期，程式會自動透過 `config\credentials.dpapi.json`（DPAPI）重新呼叫 `UserLogin` API 取得新 token 並注入。整個流程 **19:45 → 20:00:00 完全零人工操作**。
 
 ### 5.4 Hermes Agent 執行檢查清單
 
 - [ ] 工作目錄設定為 `C:\work\iec_lunch`
-- [ ] `credentials.dpapi.json` 已存在（勿讀取內容）
-- [ ] 執行 `.\run_shooter_1124.cmd --check-now` 進行演練
-- [ ] 演練通過後，於 19:40 前後執行 `.\run_shooter_1124.cmd` 正式發射
+- [ ] `config\credentials.dpapi.json` 已存在（勿讀取內容）
+- [ ] 執行 `.\archive\run_shooter_1124.cmd --check-now` 進行演練
+- [ ] 演練通過後，於 19:40 前後執行 `.\archive\run_shooter_1124.cmd` 正式發射
 - [ ] 觀察螢幕輸出，記錄各階段時間點
-- [ ] 發射完成後，檢查 `shooter_1124_result.json` 的 `outcome` 欄位
+- [ ] 發射完成後，檢查 `data\results\shooter_1124_result.json` 的 `outcome` 欄位
 - [ ] 將日誌與結果檔回報給用戶
 
 ---
@@ -271,13 +271,13 @@ Token 約 **50–90 分鐘** 失效。維護方式：
 
 ```powershell
 # 強制重新登入並儲存新 token
-uv run auth.py login
+uv run src\auth.py login
 
 # 僅檢查現有 token 是否仍有效
-uv run auth.py status
+uv run src\auth.py status
 ```
 
-- `auth.py login` 會從 `credentials.dpapi.json` DPAPI 解密密碼，呼叫 `UserLogin`，寫入新 token 至 `local_storage.json`
+- `auth.py login` 會從 `config\credentials.dpapi.json` DPAPI 解密密碼，呼叫 `UserLogin`，寫入新 token 至 `config\local_storage.json`
 - shooter 的 B 階段與倒數期間的 heartbeat 也會自動處理 token 過期，無需人工干預
 
 ### 6.2 訂餐記錄確認（預訂餐點內容）
@@ -297,8 +297,8 @@ uv run auth.py status
 **三種查法**（全部唯讀，不會動到訂餐）：
 
 ```powershell
-uv run verify_1124.py      # 確認目標那一筆（11/24 Route 66自助B(單主) 12:00）
-uv run scan_booked.py      # 列出目前所有訂餐記錄
+uv run archive\verify_1124.py      # 確認目標那一筆（11/24 Route 66自助B(單主) 12:00）
+uv run src\scan_booked.py      # 列出目前所有訂餐記錄
 ```
 
 網頁版：`https://app.inventec.com/iServicePWA/RouteMealDt.html?rid=<員工編號>`
@@ -322,9 +322,9 @@ uv run scan_booked.py      # 列出目前所有訂餐記錄
 | 時機 | 動作 | 判準 |
 |------|------|------|
 | 發射後立即 | shooter 已自動覆核（總結框的「訂餐記錄」一行） | 出現該列即成功 |
-| 每日收單前 | `uv run scan_booked.py` | 隔日餐點是否在表內 |
+| 每日收單前 | `uv run src\scan_booked.py` | 隔日餐點是否在表內 |
 | 取餐日當天 | 再次確認該列仍在，且時段正確 | 避免被系統清掉 |
-| 發現缺漏 | 檢查 `shooter_1124.log` 與 `shooter_1124_result.json` 的 `confirm` 欄位 | 必要時重跑發射 |
+| 發現缺漏 | 檢查 `data\logs\shooter_1124.log` 與 `data\results\shooter_1124_result.json` 的 `confirm` 欄位 | 必要時重跑發射 |
 
 **判定優先序**（`verify_booking()`）：
 
@@ -343,18 +343,18 @@ uv run scan_booked.py      # 列出目前所有訂餐記錄
 下週菜單公布後，需重新驗證目標 rid：
 
 ```powershell
-uv run check_next_week.py
+uv run src\check_next_week.py
 ```
 
-檢查 `next_week_check.json`：
+檢查 `data\results\next_week_check.json`：
 - 目標日期（例如 11/24）是否有 `Route 66自助B(單主)` 12:00
 - 對應 rid 是否為 `blue`（enabled）
-- 若 rid 變更，需更新 `shooter_1124.py` 中的 `RID_SENTINEL` 常數
+- 若 rid 變更，需更新 `archive\shooter_1124.py` 中的 `RID_SENTINEL` 常數
 
 ### 6.4 時鐘校準
 
 ```powershell
-uv run auth.py clock
+uv run src\auth.py clock
 ```
 
 - 若偏差超過 2 秒，建議啟用 `w32time` 自動同步
@@ -364,10 +364,10 @@ uv run auth.py clock
 
 | 檔案 | 說明 | 維護動作 |
 |------|------|----------|
-| `shooter_1124.log` | 附加式執行日誌，含毫秒時間戳 | 定期檢查大小，必要時封存或清空 |
-| `shooter_1124_result.json` | 最近一次的結構化結果 | 每次執行後覆寫，保留最近一次 |
-| `my_bookings.json` | `scan_booked.py` 輸出的訂餐記錄快照 | 每次查詢覆寫 |
-| `verify_1124.json` | `verify_1124.py` 的比對結果 | 每次查詢覆寫 |
+| `data\logs\shooter_1124.log` | 附加式執行日誌，含毫秒時間戳 | 定期檢查大小，必要時封存或清空 |
+| `data\results\shooter_1124_result.json` | 最近一次的結構化結果 | 每次執行後覆寫，保留最近一次 |
+| `data\results\my_bookings.json` | `src\scan_booked.py` 輸出的訂餐記錄快照 | 每次查詢覆寫 |
+| `data\results\verify_1124.json` | `verify_1124.py` 的比對結果 | 每次查詢覆寫 |
 
 ---
 
@@ -379,7 +379,7 @@ uv run auth.py clock
 |------|---------|---------|
 | `[X] 登入失敗` | DPAPI 憑證錯誤或密碼變更 | 重新執行 `set_credentials.ps1` 重設密碼 |
 | `[!] 找不到目標按鈕` | 頁面結構變更或 rid 不對 | 重新執行 `check_next_week.py` 驗證 rid，更新 `RID_SENTINEL` |
-| `PermissionError` launching node.exe | `uv run` 建立隔離環境，被沙箱封鎖 | 改用 `run_shooter_1124.cmd`（共用 `.uv-cache`） |
+| `PermissionError` launching node.exe | `uv run` 建立隔離環境，被沙箱封鎖 | 改用 `archive\run_shooter_1124.cmd`（共用 `.uv-cache`） |
 | 時鐘偏差 > 2 秒 | 本地時鐘漂移 | 執行 `auth.py clock` 檢查，考慮啟用 `w32time` |
 | `[X] token 無效，未發射` | Token 過期且自動重登失敗 | 檢查網路連線，重新執行 `auth.py login` |
 | `[X] 取不到按鈕參數` | 目標按鈕 disabled 或不存在 | 確認該時段是否已開放或已額滿 |
@@ -388,22 +388,22 @@ uv run auth.py clock
 
 ```powershell
 # 檢查憑證檔存在與路徑
-uv run auth.py where
+uv run src\auth.py where
 
 # 檢查 token 有效性
-uv run auth.py status
+uv run src\auth.py status
 
 # 檢查時鐘偏差
-uv run auth.py clock
+uv run src\auth.py clock
 
 # 探測下週菜單（驗證 rid）
-uv run check_next_week.py
+uv run src\check_next_week.py
 ```
 
 ### 7.3 緊急程序
 
-1. **發射失敗**：檢查 `shooter_1124.log` 最後幾行，確認失敗階段（登入/開頁/發射）
-2. **token 疑似外洩**：立即刪除 `credentials.dpapi.json` 並重新建立新憑證
+1. **發射失敗**：檢查 `data\logs\shooter_1124.log` 最後幾行，確認失敗階段（登入/開頁/發射）
+2. **token 疑似外洩**：立即刪除 `config\credentials.dpapi.json` 並重新建立新憑證
 3. **Chrome 視窗卡住**：關閉所有 Chrome 程序，刪除 `.pw-profile_1124/` 後重新執行演練
 
 ---
@@ -415,7 +415,7 @@ uv run check_next_week.py
 | 規則 | 說明 |
 |------|------|
 | ❌ 不印出 token | 日誌僅顯示 `token_len` 與 validity 旗標，絕不印出 token 字串 |
-| ❌ 不讀取憑證檔 | `credentials.dpapi.json` 不得被 Hermes Agent 讀取、複製或傳輸 |
+| ❌ 不讀取憑證檔 | `config\credentials.dpapi.json` 不得被 Hermes Agent 讀取、複製或傳輸 |
 | ❌ 不分享瀏覽器設定檔 | `.pw-profile_1124/` 包含登入狀態，不得外流 |
 | ❌ 不自行實作排程器 | 正式發射僅透過人工雙擊 `.cmd` 觸發，禁止未經授權的 Task Scheduler |
 | ❌ 不更改目標 | 此專案鎖定 11/24 Route 66自助B(單主) 12:00 rid=179575，不得擅自改為其他店家/日期/時段 |
@@ -424,12 +424,12 @@ uv run check_next_week.py
 
 | 檔案 | 安全等級 | 說明 |
 |------|---------|------|
-| `credentials.dpapi.json` | 🔴 絕密 | DPAPI 加密密碼，僅本機使用者可解，勿外流 |
-| `local_storage.json` | 🔴 絕密 | 包含 token，約 1 小時失效，勿外流 |
+| `config\credentials.dpapi.json` | 🔴 絕密 | DPAPI 加密密碼，僅本機使用者可解，勿外流 |
+| `config\local_storage.json` | 🔴 絕密 | 包含 token，約 1 小時失效，勿外流 |
 | `.pw-profile_1124/` | 🔴 絕密 | Chrome 持久設定檔，包含登入 cookie，勿外流 |
-| `shooter_1124.log` | 🟡 內部 | 含執行日誌，**不含 token 值**，可回報給用戶 |
-| `shooter_1124_result.json` | 🟡 內部 | 含結果與 rid，可回報給用戶 |
-| `next_week_check.json` | 🟢 公開 | 僅 tp:1 唯讀查詢結果，無敏感資訊 |
+| `data\logs\shooter_1124.log` | 🟡 內部 | 含執行日誌，**不含 token 值**，可回報給用戶 |
+| `data\results\shooter_1124_result.json` | 🟡 內部 | 含結果與 rid，可回報給用戶 |
+| `data\results\next_week_check.json` | 🟢 公開 | 僅 tp:1 唯讀查詢結果，無敏感資訊 |
 
 ---
 
@@ -443,6 +443,7 @@ uv run check_next_week.py
 | v2.1 | 2026/11/20 | 時鐘量測修正（誤判 `ok` 導致補償失效，改以 `drift_ms` 判準）；階段 A 改全自動重登 | lead |
 | v2.2 | 2026/11/21 | **修正成功判定**：`tp:2` 成功為 `msg=""`；新增 `tp:0` 訂餐記錄表覆核；新增 `verify_1124.py` / `scan_booked.py`；釐清 `tp:5` 為個人授權碼非訂餐依據；§6.2 納入「預訂餐點內容」維護流程 | lead |
 | v2.3 | 2026/11/21 | 新增 `book_week.py` 批次訂餐（閘門計算、`--watch` 到點自動訂、切換時先取消後重訂）；`auth._post` 加入 5xx 重試；修正 `uid`/`eid` 參數錯用導致的 HTTP 500 | lead |
+| v2.5 | 2026/11/24 | 專案架構重組：src\ / tests\ / tools\ / data\ / config\ / archive\；11/24 任務腳本（shooter_1124 / switch_1124 / verify_1124）與其啟動器移入 archive\；憑證移入 config\；啟動器改為 %~dp0 相對路徑 + %LOCALAPPDATA% 備援 | lead |
 | v2.4 | 2026/11/23 | 導入 git 版控（`.gitignore` 封鎖機密、`.gitattributes` 強制 `.cmd`/`.ps1` 為 CRLF）；README 新增 §10 版本控制 | lead |
 
 ---
@@ -455,21 +456,21 @@ uv run check_next_week.py
 
 | 類別 | 檔案 |
 |------|------|
-| 核心程式 | `auth.py`、`book_week.py`、`shooter_1120.py`、`shooter_1124.py`、`switch_1124.py` |
+| 核心程式 | `src\auth.py`、`book_week.py`、`shooter_1120.py`、`archive\shooter_1124.py`、`archive\switch_1124.py` |
 | 查詢工具 | `verify_1124.py`、`scan_booked.py`、`check_next_week.py`、`check_my_bookings.py` |
-| 測試 | `test_book_week.py` |
-| 啟動器 | `run_shooter.cmd`、`run_shooter_1124.cmd`、`run_book_week.cmd` |
+| 測試 | `tests\test_book_week.py` |
+| 啟動器 | `run_shooter.cmd`、`archive\run_shooter_1124.cmd`、`run_book_week.cmd` |
 | 一次性設定 | `set_credentials.ps1`（**建立**憑證的腳本，非憑證本身） |
-| 文件 | `README.md`、`README_1120.md`、`SKILL.md` |
+| 文件 | `README.md`、`archive\README_1120.md`、`SKILL.md` |
 | 設定 | `.gitignore`、`.gitattributes` |
 
 ### 10.2 絕對不進版控的檔案（機密）
 
 | 檔案 | 原因 |
 |------|------|
-| `credentials.dpapi.json` | DPAPI 加密後的帳密 |
-| `local_storage.json` | 目前 token |
-| `storage_state.json` | Playwright 儲存的登入狀態（含 token） |
+| `config\credentials.dpapi.json` | DPAPI 加密後的帳密 |
+| `config\local_storage.json` | 目前 token |
+| `config\storage_state.json` | Playwright 儲存的登入狀態（含 token） |
 | `.pw-profile/`、`.pw-profile_1124/` | Chrome 持久設定檔（含 cookie） |
 
 同時排除：`.uv-cache/`、`.uv-python/`、`.tmp/`、`__pycache__/`、`*.log`、
@@ -478,7 +479,7 @@ uv run check_next_week.py
 **驗證指令**（隨時可自我檢查是否誤洩）：
 
 ```powershell
-git check-ignore -v credentials.dpapi.json local_storage.json storage_state.json
+git check-ignore -v config\credentials.dpapi.json config\local_storage.json config\storage_state.json
 git log --all --name-only --pretty=format: | Select-String 'credentials\.dpapi|local_storage|storage_state'
 ```
 
@@ -542,8 +543,8 @@ git revert <commit>             # 產生一個反向 commit（安全，不改歷
 git clone <repo> C:\work\iec_lunch
 cd C:\work\iec_lunch
 pwsh -File .\set_credentials.ps1    # 必須重跑：DPAPI 憑證無法跨機器/跨使用者
-uv run auth.py login                # 驗證登入
-uv run test_book_week.py            # 離線自我測試
+uv run src\auth.py login                # 驗證登入
+uv run tests\test_book_week.py            # 離線自我測試
 ```
 
 > 憑證與 token **不在 repo 內**，所以新機器一定要重新執行 `set_credentials.ps1`。
@@ -559,23 +560,23 @@ uv run test_book_week.py            # 離線自我測試
 | `README.md` | 本維護手冊 |
 | `SKILL.md` | Hermes Agent 技能說明 |
 | `set_credentials.ps1` | 建立 DPAPI 加密憑證（一次性） |
-| `credentials.dpapi.json` | 加密後的帳密（🔴 勿外流） |
-| `auth.py` | DPAPI 解密、UserLogin 登入、token 狀態、時鐘量測 |
-| `shooter_1124.py` | 編排器：登入、開頁、發射、結果記錄 |
-| `run_shooter_1124.cmd` | 啟動器：設定環境變數並執行 Python 編排器 |
-| `check_next_week.py` | tp:1 唯讀探測下週菜單，驗證 rid |
-| `book_week.py` | 批次訂餐（多日期/店家/時段），含閘門計算與 `--watch` |
+| `config\credentials.dpapi.json` | 加密後的帳密（🔴 勿外流） |
+| `src\auth.py` | DPAPI 解密、UserLogin 登入、token 狀態、時鐘量測 |
+| `archive\shooter_1124.py` | 編排器：登入、開頁、發射、結果記錄 |
+| `archive\run_shooter_1124.cmd` | 啟動器：設定環境變數並執行 Python 編排器 |
+| `src\check_next_week.py` | tp:1 唯讀探測下週菜單，驗證 rid |
+| `src\book_week.py` | 批次訂餐（多日期/店家/時段），含閘門計算與 `--watch` |
 | `run_book_week.cmd` | 批次訂餐啟動器 |
-| `switch_1124.py` | 單日切換餐點（先取消再重訂） |
+| `archive\switch_1124.py` | 單日切換餐點（先取消再重訂） |
 | `verify_1124.py` | 唯讀確認目標訂餐（tp:0 記錄表 + tp:1 菜單） |
-| `scan_booked.py` | 唯讀列出目前所有訂餐記錄（tp:0） |
-| `shooter_1124.log` | 執行日誌（附加式） |
-| `shooter_1124_result.json` | 最近一次結果（結構化，含 `confirm` 覆核欄位） |
-| `next_week_check.json` | 下週菜單探測結果 |
-| `my_bookings.json` | 訂餐記錄快照（`scan_booked.py` 產出） |
-| `verify_1124.json` | 訂餐確認結果（`verify_1124.py` 產出） |
+| `src\scan_booked.py` | 唯讀列出目前所有訂餐記錄（tp:0） |
+| `data\logs\shooter_1124.log` | 執行日誌（附加式） |
+| `data\results\shooter_1124_result.json` | 最近一次結果（結構化，含 `confirm` 覆核欄位） |
+| `data\results\next_week_check.json` | 下週菜單探測結果 |
+| `data\results\my_bookings.json` | 訂餐記錄快照（`scan_booked.py` 產出） |
+| `data\results\verify_1124.json` | 訂餐確認結果（`verify_1124.py` 產出） |
 | `.pw-profile_1124/` | Chrome 持久設定檔（🔴 勿外流） |
-| `.shooter_state_1124.json` | 執行鎖定狀態（防止重複啟動） |
+| `data\results\.shooter_state_1124.json` | 執行鎖定狀態（防止重複啟動） |
 
 ### 11.2 結果代碼
 
@@ -609,8 +610,8 @@ uv run test_book_week.py            # 離線自我測試
 |------|------|
 | 網頁查詢（本人） | `https://app.inventec.com/iServicePWA/RouteMealDt.html?rid=<員工編號>` |
 | 訂餐頁（看時段狀態） | `https://app.inventec.com/iServicePWA/RouteBook.html?dt=2026-11-24` |
-| 程式化確認（目標餐點） | `uv run verify_1124.py`（tp:0 記錄表 + tp:1 菜單，唯讀） |
-| 程式化列出全部訂餐 | `uv run scan_booked.py`（tp:0，唯讀） |
+| 程式化確認（目標餐點） | `uv run archive\verify_1124.py`（tp:0 記錄表 + tp:1 菜單，唯讀） |
+| 程式化列出全部訂餐 | `uv run src\scan_booked.py`（tp:0，唯讀） |
 
 資料來源：`doRouteBook { para:"", tp:0 }` → `htm2` ＝「預訂餐點內容」（日期／餐點／取餐）。
 
@@ -625,7 +626,7 @@ uv run test_book_week.py            # 離線自我測試
 > ⚠️ **`tp:5 GetRouteQR`（展示授權碼 QR）只是個人帳號的授權條碼，與是否訂餐無關**，
 > 不可作為訂餐依據。
 
-### 11.4 關鍵常數（shooter_1124.py）
+### 11.4 關鍵常數（archive\shooter_1124.py）
 
 ```python
 SHOP = "Route 66自助B(單主)"
@@ -650,8 +651,8 @@ T_FIRE = 20:00:00
 
 - **專案負責人**：lead（DSH root agent）
 - **執行代理**：Hermes Agent（透過 `SKILL.md` 觸發）
-- **憑證擁有者**：本機 Windows 使用者 `jackh`（DPAPI 綁定）
-- **異常回報**：發射失敗時，請附上 `shooter_1124.log` 尾段與 `shooter_1124_result.json`
+- **憑證擁有者**：本機 Windows 使用者（DPAPI 綁定，目前為 IEC840864）
+- **異常回報**：發射失敗時，請附上 `data\logs\shooter_1124.log` 尾段與 `data\results\shooter_1124_result.json`
 
 ---
 

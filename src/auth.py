@@ -30,9 +30,10 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-CRED_FILE = HERE / "credentials.dpapi.json"
-STORE_FILE = HERE / "local_storage.json"
+HERE = Path(__file__).resolve().parent             # .../src
+ROOT = HERE.parent                                 # 專案根目錄 (相對定位)
+CRED_FILE = ROOT / "config" / "credentials.dpapi.json"
+STORE_FILE = ROOT / "config" / "local_storage.json"
 
 API = "https://app.inventec.com/iservice/iServicePWA.asmx/"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "

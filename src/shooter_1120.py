@@ -28,11 +28,13 @@ from playwright.sync_api import sync_playwright
 
 import auth
 
-HERE = Path(__file__).resolve().parent
-LOG_FILE = HERE / "shooter_1120.log"
-RESULT_FILE = HERE / "shooter_result.json"
-PROFILE = HERE / ".pw-profile"
-STATE_FILE = HERE / ".shooter_state.json"
+HERE = Path(__file__).resolve().parent             # .../src
+ROOT = HERE.parent                                 # 專案根目錄 (相對定位)
+DATA = ROOT / "data"
+LOG_FILE = DATA / "logs" / "shooter_1120.log"
+RESULT_FILE = DATA / "results" / "shooter_result.json"
+PROFILE = ROOT / ".pw-profile"
+STATE_FILE = DATA / "results" / ".shooter_state.json"
 
 BASE = "https://app.inventec.com/iServicePWA/"
 DT_URL = "2026-11-20"        # ?dt= format (dashes)

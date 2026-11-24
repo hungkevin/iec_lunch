@@ -14,8 +14,8 @@ import sys
 import time
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+HERE = Path(__file__).resolve().parent             # .../archive
+sys.path.insert(0, str(HERE.parent / "src"))       # auth.py 在 src/
 import auth
 
 DT_API = "2026/11/24"

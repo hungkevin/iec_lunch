@@ -10,8 +10,8 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+HERE = Path(__file__).resolve().parent             # .../tests
+sys.path.insert(0, str(HERE.parent / "src"))       # book_week/auth 在 src/
 
 import book_week as B
 import auth

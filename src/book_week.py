@@ -211,7 +211,7 @@ def main() -> int:
             state = "已開放" if now >= g else f"還有 {g - now}"
             print(f"{dt_api:<12}{shop:<24}{slot:<6}"
                   f"{g.strftime('%m/%d %H:%M'):<20}{state}")
-        print("\n(提示: 可於各開放時刻後執行 `uv run book_week.py --due`)")
+        print("\n(提示: 可於各開放時刻後執行 `uv run src\\book_week.py --due`)")
         return 0
 
     api = Api()

@@ -12,7 +12,9 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent             # .../src
+ROOT = HERE.parent                                 # 專案根目錄 (相對定位)
+RESULTS = ROOT / "data" / "results"
 sys.path.insert(0, str(HERE))
 
 import auth
@@ -92,7 +94,7 @@ def main() -> int:
             print(f"     - {s['shop']}: {times}")
         all_results[dt_api] = {"valid": valid, "htm_len": len(htm), "shops": shops}
 
-    out = HERE / "next_week_check.json"
+    out = RESULTS / "next_week_check.json"
     out.write_text(json.dumps(all_results, ensure_ascii=False, indent=2), encoding="utf-8")
     print()
     print("完成。結果已寫入", out)

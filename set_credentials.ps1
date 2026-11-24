@@ -8,7 +8,7 @@
 # a command line). It is stored AES-encrypted via Windows DPAPI scoped to YOUR user
 # account, so the file is useless if copied to another machine / another Windows user.
 #
-# Output: credentials.dpapi.json  { uid, pwd_dpapi_b64, created_at, host, user }
+# Output: config\credentials.dpapi.json  { uid, pwd_dpapi_b64, created_at, host, user }
 
 [CmdletBinding()]
 param(
@@ -56,7 +56,8 @@ $obj = [ordered]@{
     user            = $env:USERNAME
     scheme          = "DPAPI-CurrentUser"
 }
-$out = Join-Path $PSScriptRoot "credentials.dpapi.json"
+$out = Join-Path $PSScriptRoot "config\credentials.dpapi.json"
+New-Item -ItemType Directory -Force -Path (Split-Path $out -Parent) | Out-Null
 $obj | ConvertTo-Json | Set-Content -Path $out -Encoding UTF8
 
 # lock the file down to the current user only

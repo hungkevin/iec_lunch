@@ -31,13 +31,16 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import auth
 
-HERE = Path(__file__).resolve().parent
-LOG_FILE = HERE / "shooter_1124.log"
-RESULT_FILE = HERE / "shooter_1124_result.json"
-PROFILE = HERE / ".pw-profile_1124"
-STATE_FILE = HERE / ".shooter_state_1124.json"
+HERE = Path(__file__).resolve().parent             # .../archive
+ROOT = HERE.parent                                 # 專案根目錄 (相對定位)
+DATA = ROOT / "data"
+LOG_FILE = DATA / "logs" / "shooter_1124.log"
+RESULT_FILE = DATA / "results" / "shooter_1124_result.json"
+PROFILE = ROOT / ".pw-profile_1124"
+STATE_FILE = DATA / "results" / ".shooter_state_1124.json"
 
 BASE = "https://app.inventec.com/iServicePWA/"
 DT_URL = "2026-11-24"        # ?dt= format (dashes)
@@ -531,7 +534,7 @@ def main() -> int:
     console(f"   rid      : {RID_SENTINEL} (哨兵值, 發射前會再驗一次)")
     console(f"   模式     : {MODE_LABEL.get(mode, mode)}")
     console(f"   現在時間 : {now.strftime('%Y-%m-%d %H:%M:%S')} (UTC+8)")
-    console(f"   執行目錄 : {HERE}")
+    console(f"   執行目錄 : {ROOT}")
     if mode == "live":
         console("   預定流程 : 19:45 自動登入 → 19:50 開瀏覽器 → 20:00:00 連續點擊 15 次")
     console("   螢幕下方若有持續更新的倒數, 代表程式正在正常等待")

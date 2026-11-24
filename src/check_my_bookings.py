@@ -16,7 +16,9 @@ import sys
 from html import unescape
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent             # .../src
+ROOT = HERE.parent                                 # 專案根目錄 (相對定位)
+RESULTS = ROOT / "data" / "results"
 sys.path.insert(0, str(HERE))
 import auth
 
@@ -39,8 +41,8 @@ print(f"keys={sorted(row.keys())}")
 print(f"msg={row.get('msg')!r}")
 print(f"htm_len={len(htm)}  htm2_len={len(htm2)}")
 
-Path(HERE / "booked_records.htm").write_text(htm, encoding="utf-8")
-Path(HERE / "booked_records.htm2").write_text(htm2, encoding="utf-8")
+Path(RESULTS / "booked_records.htm").write_text(htm, encoding="utf-8")
+Path(RESULTS / "booked_records.htm2").write_text(htm2, encoding="utf-8")
 
 
 def to_text(h: str) -> str:
@@ -68,7 +70,7 @@ for name, payload in (("htm (#BookDt)", htm), ("htm2 (#logs 預訂餐點內容)"
         for ln in txt.splitlines():
             print("  " + ln)
 
-Path(HERE / "booked_records.json").write_text(json.dumps(
+Path(RESULTS / "booked_records.json").write_text(json.dumps(
     {"msg": row.get("msg"), "htm_text": to_text(htm), "htm2_text": to_text(htm2)},
     ensure_ascii=False, indent=2), encoding="utf-8")
 print("\n(唯讀查詢)")

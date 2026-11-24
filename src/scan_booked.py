@@ -13,7 +13,9 @@ import json
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent             # .../src
+ROOT = HERE.parent                                 # 專案根目錄 (相對定位)
+RESULTS = ROOT / "data" / "results"
 sys.path.insert(0, str(HERE))
 import auth
 
@@ -42,7 +44,7 @@ def main() -> int:
         state = "已取餐" if r["taken"] else ("可取消" if r["cancel_dt"] else "")
         print(f"  {r['date']:<8}{r['meal']:<28}{r['slot']:<8}{state}")
 
-    (HERE / "my_bookings.json").write_text(
+    (RESULTS / "my_bookings.json").write_text(
         json.dumps(recs, ensure_ascii=False, indent=2), encoding="utf-8")
     print("\n(唯讀查詢, 未訂餐也未取消)")
     return 0

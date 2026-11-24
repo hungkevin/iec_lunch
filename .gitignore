@@ -4,12 +4,19 @@
 # =====================================================================
 
 # ---------- secrets: NEVER commit ----------
+config/
 credentials.dpapi.json
 local_storage.json
 storage_state.json
 .pw-profile/
 .pw-profile_*/
 *.pw-profile*/
+
+# ---------- reorganized layout (2026/11/24) ----------
+data/
+archive/pages/
+archive/vendor/
+archive/probes/
 
 # ---------- caches / environments ----------
 .uv-cache/

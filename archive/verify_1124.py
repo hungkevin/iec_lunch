@@ -20,8 +20,10 @@ import sys
 from html import unescape
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+HERE = Path(__file__).resolve().parent             # .../archive
+ROOT = HERE.parent                                 # 專案根目錄 (相對定位)
+RESULTS = ROOT / "data" / "results"
+sys.path.insert(0, str(HERE.parent / "src"))       # auth.py 在 src/
 import auth
 
 TARGET_DATE = "11/24"          # as rendered in the table
@@ -74,7 +76,7 @@ def main() -> int:
         print(f"[X] 查詢失敗 msg={row.get('msg')!r}")
         return 2
     htm2 = row.get("htm2") or ""
-    Path(HERE / "booked_records.htm2").write_text(htm2, encoding="utf-8")
+    Path(RESULTS / "booked_records.htm2").write_text(htm2, encoding="utf-8")
 
     recs = parse_records(htm2)
     print(f"=== 預訂餐點內容 ({len(recs)} 筆) ===")
@@ -98,7 +100,7 @@ def main() -> int:
     else:
         print(f"[X] 未找到 {TARGET_DATE} {TARGET_MEAL} {TARGET_SLOT}")
 
-    Path(HERE / "verify_1124.json").write_text(json.dumps(
+    Path(RESULTS / "verify_1124.json").write_text(json.dumps(
         {"records": recs, "found": bool(hit), "target": {
             "date": TARGET_DATE, "meal": TARGET_MEAL, "slot": TARGET_SLOT}},
         ensure_ascii=False, indent=2), encoding="utf-8")
