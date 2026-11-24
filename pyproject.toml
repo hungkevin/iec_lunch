@@ -1,0 +1,16 @@
+# iService lunch automation - locked runtime environment.
+# playwright is PINNED to the exact version validated by the successful
+# 2026/11/18 and 2026/11/20 20:00 live fires. Bump only with a
+# `run_shooter_*.cmd --check-now` rehearsal afterwards.
+[project]
+name = "iec-lunch"
+version = "2.7.0"
+description = "iService lunch booking automation (weekly booker + archived shooters)"
+requires-python = ">=3.12"
+dependencies = [
+    "playwright==1.65.2",
+]
+
+[tool.uv]
+# dependency-only project: never build or install this repo itself
+package = false

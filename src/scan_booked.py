@@ -1,6 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# ///
 """Read-only: list this user's booked meals (the "預訂餐點內容" table).
 
 Source: doRouteBook { para:"", tp:0 } -> htm2, exactly what RouteMealDt.html

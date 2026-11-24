@@ -1,6 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# ///
 """Book a week of meals, one row per (date, shop, slot).
 
 Targets (edit TARGETS below):

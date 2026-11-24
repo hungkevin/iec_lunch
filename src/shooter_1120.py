@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["playwright>=1.40"]
-# ///
 """20:00:00 shooter for 'Route 66限量隱藏版餐盒' 12:00 on 2026/11/20.
 
 Timeline (2026-11-18, Asia/Taipei):

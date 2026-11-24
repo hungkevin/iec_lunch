@@ -44,6 +44,7 @@ This skill wraps `C:\work\iec_lunch\archive\run_shooter_1124.cmd` and the underl
 | 4 | Chrome profile | `.pw-profile_1124/` will be created/used by Playwright. **Do not delete or share.** |
 | 5 | Target rid | **179575** for `Route 66自助B(單主)` 12:00 on 2026/11/24 (verified blue/enabled via tp:1 probe). |
 | 6 | Time | Local clock should be roughly synced with server (tolerance ±1s handled by shooter). |
+| 7 | Locked runtime | playwright==1.65.2 pinned via `pyproject.toml` + `uv.lock`; `uv run` auto-syncs `.venv\` (gitignored). IDE: Pylance resolves imports via `.venv\Scripts\python.exe` (see `.vscode\settings.json`). |
 
 ---
 

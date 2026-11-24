@@ -11,6 +11,7 @@ REM     --dry-run     full run but stop before firing
 REM  All paths are derived from this launcher's own folder (%~dp0 = archive).
 REM  Uses the system-installed uv and its default cache
 REM  (cache: %LOCALAPPDATA%\uv\cache, python: %APPDATA%\uv\python).
+REM  Runtime: project env (.venv) pinned by pyproject.toml + uv.lock (playwright==1.65.2).
 REM ===================================================================
 setlocal EnableExtensions
 chcp 65001 >nul 2>&1

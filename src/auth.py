@@ -1,6 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# ///
 """iService auth helper: DPAPI-decrypt stored password -> UserLogin API -> token.
 
 Uses the SAME endpoint/params as public.js doLogin():

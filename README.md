@@ -104,9 +104,9 @@
 | 項目 | 版本/路徑 | 說明 |
 |------|-----------|------|
 | Windows | 10 / 11 | 主機作業系統 |
-| Python | 3.10+ | 透過 `uv` 管理 |
+| Python | 3.12(`.python-version` 鎖定) | 透過 `uv` 管理 |
 | uv | `%LOCALAPPDATA%\hermes\bin\uv.exe (或 PATH 上的 uv)` | Python 套件與專案環境管理 |
-| Playwright | >=1.40 | 瀏覽器自動化 |
+| Playwright | **1.65.2(確切鎖定)** | 瀏覽器自動化;由 `pyproject.toml` + `uv.lock` 固定 |
 | Chrome (channel=chrome) | 系統安裝 | 持久設定檔模式 |
 | Node.js (Playwright 內建) | `Playwright 套件自帶 driver` | Playwright 驅動程式 |
 
@@ -119,6 +119,8 @@
 | `PYTHONUTF8` | `1` | Python UTF-8 模式 |
 | `PYTHONIOENCODING` | `utf-8` | stdin/stdout 編碼 |
 | `PYTHONUNBUFFERED` | `1` | 禁用緩衝，日誌即時顯示 |
+
+> **v2.7 鎖定環境**：執行環境由 `pyproject.toml` + `uv.lock` 管理（`playwright==1.65.2`、Python 3.12）；`uv run` 會自動將 `.venv\` 同步至鎖定狀態（`.venv\` 已 gitignore）。IDE（Pylance）選取 `.venv\Scripts\python.exe` 即可解析 import（倉庫已附 `.vscode\settings.json` 自動指向）。
 
 ### 3.3 網路需求
 
@@ -441,6 +443,7 @@ uv run src\check_next_week.py
 | v2.1 | 2026/11/20 | 時鐘量測修正（誤判 `ok` 導致補償失效，改以 `drift_ms` 判準）；階段 A 改全自動重登 | lead |
 | v2.2 | 2026/11/21 | **修正成功判定**：`tp:2` 成功為 `msg=""`；新增 `tp:0` 訂餐記錄表覆核；新增 `verify_1124.py` / `scan_booked.py`；釐清 `tp:5` 為個人授權碼非訂餐依據；§6.2 納入「預訂餐點內容」維護流程 | lead |
 | v2.3 | 2026/11/21 | 新增 `book_week.py` 批次訂餐（閘門計算、`--watch` 到點自動訂、切換時先取消後重訂）；`auth._post` 加入 5xx 重試；修正 `uid`/`eid` 參數錯用導致的 HTTP 500 | lead |
+| v2.7 | 2026/11/24 | 鎖定執行環境：`pyproject.toml` + `uv.lock` 釘選 **playwright==1.65.2**；移除腳本 PEP 723 metadata 改用專案 `.venv`；新增 `.python-version`（3.12）與 `.vscode\settings.json`（Pylance 解析 import） | lead |
 | v2.6 | 2026/11/24 | 啟動器改用**系統安裝的 uv**（uv 0.13.9）與其預設快取，移除專案內 .uv-cache\/.uv-python\/.tmp\ 覆寫，磁碟佔用歸零 | lead |
 | v2.5 | 2026/11/24 | 專案架構重組：src\ / tests\ / tools\ / data\ / config\ / archive\；11/24 任務腳本（shooter_1124 / switch_1124 / verify_1124）與其啟動器移入 archive\；憑證移入 config\；啟動器改為 %~dp0 相對路徑 + %LOCALAPPDATA% 備援 | lead |
 | v2.4 | 2026/11/23 | 導入 git 版控（`.gitignore` 封鎖機密、`.gitattributes` 強制 `.cmd`/`.ps1` 為 CRLF）；README 新增 §10 版本控制 | lead |
@@ -461,7 +464,8 @@ uv run src\check_next_week.py
 | 啟動器 | `run_shooter.cmd`、`archive\run_shooter_1124.cmd`、`run_book_week.cmd` |
 | 一次性設定 | `set_credentials.ps1`（**建立**憑證的腳本，非憑證本身） |
 | 文件 | `README.md`、`archive\README_1120.md`、`SKILL.md` |
-| 設定 | `.gitignore`、`.gitattributes` |
+| 設定 | `.gitignore`、`.gitattributes`、`.vscode\settings.json` |
+| 鎖定環境 | `pyproject.toml`、`uv.lock`、`.python-version` |
 
 ### 10.2 絕對不進版控的檔案（機密）
 
@@ -559,6 +563,10 @@ uv run tests\test_book_week.py            # 離線自我測試
 | `README.md` | 本維護手冊 |
 | `SKILL.md` | Hermes Agent 技能說明 |
 | `set_credentials.ps1` | 建立 DPAPI 加密憑證（一次性） |
+| `pyproject.toml` | 專案依賴定義（鎖定 playwright==1.65.2） |
+| `uv.lock` | 鎖定檔（確切版本重現環境） |
+| `.python-version` | 鎖定 Python 3.12 |
+| `.venv\` | uv 建立的專案虛擬環境（可隨時刪除重建，gitignored） |
 | `config\credentials.dpapi.json` | 加密後的帳密（🔴 勿外流） |
 | `src\auth.py` | DPAPI 解密、UserLogin 登入、token 狀態、時鐘量測 |
 | `archive\shooter_1124.py` | 編排器：登入、開頁、發射、結果記錄 |

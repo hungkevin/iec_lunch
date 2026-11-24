@@ -1,6 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# ///
 """Read-only check of next week's booking pages (2026-11-23 ~ 2026-11-27).
 
 Uses tp:1 (menu query only — no booking). If the stored token expired,

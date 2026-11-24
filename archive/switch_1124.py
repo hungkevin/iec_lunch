@@ -1,6 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# ///
 """Switch 2026/11/24 booking to Route 66自助B(單主) 12:00 (rid 179575).
 
 Order matters: cancellation (tp:3) is keyed by DATE, not by rid, so the old

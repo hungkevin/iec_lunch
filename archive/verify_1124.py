@@ -1,6 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# ///
 """Read-only verification of a booking via the SAME source RouteMealDt.html uses.
 
 RouteMealDt.html on load:

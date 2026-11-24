@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["playwright>=1.40"]
-# ///
 """20:00:00 shooter for 'Route 66自助B(單主)' 12:00 on 2026/11/24.
 
 Fire today (2026-11-20, Friday) at 20:00:00 local time.

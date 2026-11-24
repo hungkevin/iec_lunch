@@ -11,6 +11,7 @@ REM  --max-wait-min N    = with --watch, refuse to wait longer than N minutes
 REM  All paths are derived from this launcher's own folder (%~dp0).
 REM  Uses the system-installed uv and its default cache
 REM  (cache: %LOCALAPPDATA%\uv\cache, python: %APPDATA%\uv\python).
+REM  Runtime: project env (.venv) pinned by pyproject.toml + uv.lock (playwright==1.65.2).
 REM ===================================================================
 setlocal EnableExtensions
 chcp 65001 >nul 2>&1

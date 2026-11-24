@@ -1,0 +1,7 @@
+{
+    // Pylance / VS Code Python: use the uv-managed project venv.
+    // Imports resolved: playwright (site-packages) + same-dir modules (auth.py ...).
+    "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+    "python.analysis.autoSearchPaths": true,
+    "python.terminal.activateEnvironment": true
+}

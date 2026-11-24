@@ -19,6 +19,7 @@ archive/vendor/
 archive/probes/
 
 # ---------- caches / environments ----------
+.venv/
 .uv-cache/
 .uv-python/
 .tmp/

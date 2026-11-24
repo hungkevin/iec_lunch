@@ -1,6 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# ///
 """Offline self-test for book_week.py logic (no network, no booking).
 
 Covers: working-day gate arithmetic, weekday/weekend edges, slot parsing,

@@ -1,6 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# ///
 """Read-only booking records query (what RouteMealDt.html shows).
 
 RouteMealDt.html on load calls:
