@@ -108,15 +108,13 @@
 | uv | `%LOCALAPPDATA%\hermes\bin\uv.exe (或 PATH 上的 uv)` | Python 套件與專案環境管理 |
 | Playwright | >=1.40 | 瀏覽器自動化 |
 | Chrome (channel=chrome) | 系統安裝 | 持久設定檔模式 |
-| Node.js (Playwright 內建) | `.uv-cache\...\playwright\driver\node.exe` | Playwright 驅動程式 |
+| Node.js (Playwright 內建) | `Playwright 套件自帶 driver` | Playwright 驅動程式 |
 
-### 3.2 環境變數（由 `archive\run_shooter_1124.cmd` 設定）
+### 3.2 環境變數（由 `.cmd` 啟動器設定）
 
 | 變數 | 值 | 用途 |
 |------|-----|------|
-| `UV_CACHE_DIR` | `C:\work\iec_lunch\.uv-cache` | 複用 uv 快取，避免重複安裝 |
-| `UV_PYTHON_INSTALL_DIR` | `C:\work\iec_lunch\.uv-python` | Python 安裝目錄 |
-| `TMP` / `TEMP` | `C:\work\iec_lunch\.tmp` | 臨時檔案目錄 |
+| *(已移除)* | — | v2.6 起改用**系統 uv 預設快取** `%LOCALAPPDATA%\uv\cache`（Python 直譯器在 `%APPDATA%\uv\python`），專案內不再維護 `.uv-cache\`/`.uv-python\`/`.tmp\` |
 | `PLAYWRIGHT_BROWSERS_PATH` | `%LOCALAPPDATA%\ms-playwright` | 瀏覽器二進位檔路徑 |
 | `PYTHONUTF8` | `1` | Python UTF-8 模式 |
 | `PYTHONIOENCODING` | `utf-8` | stdin/stdout 編碼 |
@@ -379,7 +377,7 @@ uv run src\auth.py clock
 |------|---------|---------|
 | `[X] 登入失敗` | DPAPI 憑證錯誤或密碼變更 | 重新執行 `set_credentials.ps1` 重設密碼 |
 | `[!] 找不到目標按鈕` | 頁面結構變更或 rid 不對 | 重新執行 `check_next_week.py` 驗證 rid，更新 `RID_SENTINEL` |
-| `PermissionError` launching node.exe | `uv run` 建立隔離環境，被沙箱封鎖 | 改用 `archive\run_shooter_1124.cmd`（共用 `.uv-cache`） |
+| `PermissionError` launching node.exe | `uv run` 建立隔離環境，被沙箱封鎖 | 改用 `.cmd` 啟動器（與系統 uv 共用預設快取 `%LOCALAPPDATA%\uv\cache`） |
 | 時鐘偏差 > 2 秒 | 本地時鐘漂移 | 執行 `auth.py clock` 檢查，考慮啟用 `w32time` |
 | `[X] token 無效，未發射` | Token 過期且自動重登失敗 | 檢查網路連線，重新執行 `auth.py login` |
 | `[X] 取不到按鈕參數` | 目標按鈕 disabled 或不存在 | 確認該時段是否已開放或已額滿 |
@@ -443,6 +441,7 @@ uv run src\check_next_week.py
 | v2.1 | 2026/11/20 | 時鐘量測修正（誤判 `ok` 導致補償失效，改以 `drift_ms` 判準）；階段 A 改全自動重登 | lead |
 | v2.2 | 2026/11/21 | **修正成功判定**：`tp:2` 成功為 `msg=""`；新增 `tp:0` 訂餐記錄表覆核；新增 `verify_1124.py` / `scan_booked.py`；釐清 `tp:5` 為個人授權碼非訂餐依據；§6.2 納入「預訂餐點內容」維護流程 | lead |
 | v2.3 | 2026/11/21 | 新增 `book_week.py` 批次訂餐（閘門計算、`--watch` 到點自動訂、切換時先取消後重訂）；`auth._post` 加入 5xx 重試；修正 `uid`/`eid` 參數錯用導致的 HTTP 500 | lead |
+| v2.6 | 2026/11/24 | 啟動器改用**系統安裝的 uv**（uv 0.13.9）與其預設快取，移除專案內 .uv-cache\/.uv-python\/.tmp\ 覆寫，磁碟佔用歸零 | lead |
 | v2.5 | 2026/11/24 | 專案架構重組：src\ / tests\ / tools\ / data\ / config\ / archive\；11/24 任務腳本（shooter_1124 / switch_1124 / verify_1124）與其啟動器移入 archive\；憑證移入 config\；啟動器改為 %~dp0 相對路徑 + %LOCALAPPDATA% 備援 | lead |
 | v2.4 | 2026/11/23 | 導入 git 版控（`.gitignore` 封鎖機密、`.gitattributes` 強制 `.cmd`/`.ps1` 為 CRLF）；README 新增 §10 版本控制 | lead |
 

@@ -9,6 +9,8 @@ REM  --dry-run           = plan only, sends nothing
 REM  --due               = only targets whose gate has opened
 REM  --max-wait-min N    = with --watch, refuse to wait longer than N minutes
 REM  All paths are derived from this launcher's own folder (%~dp0).
+REM  Uses the system-installed uv and its default cache
+REM  (cache: %LOCALAPPDATA%\uv\cache, python: %APPDATA%\uv\python).
 REM ===================================================================
 setlocal EnableExtensions
 chcp 65001 >nul 2>&1
@@ -19,15 +21,10 @@ color 0F
 pushd "%~dp0"
 set "ROOT=%CD%\"
 
-set "UV_CACHE_DIR=%ROOT%.uv-cache"
-set "UV_PYTHON_INSTALL_DIR=%ROOT%.uv-python"
-set "TMP=%ROOT%.tmp"
-set "TEMP=%ROOT%.tmp"
+if exist "%LOCALAPPDATA%\ms-playwright" set "PLAYWRIGHT_BROWSERS_PATH=%LOCALAPPDATA%\ms-playwright"
 set PYTHONUTF8=1
 set PYTHONIOENCODING=utf-8
 set PYTHONUNBUFFERED=1
-
-if not exist "%TMP%" mkdir "%TMP%"
 
 set "UV_EXE=%LOCALAPPDATA%\hermes\bin\uv.exe"
 if not exist "%UV_EXE%" set "UV_EXE=uv"

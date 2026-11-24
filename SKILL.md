@@ -63,7 +63,7 @@ Run from `C:\work\iec_lunch`:
 ```
 
 The launcher:
-- Sets `UV_CACHE_DIR`, `TMP/TEMP`, `PLAYWRIGHT_BROWSERS_PATH`, `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8`, `PYTHONUNBUFFERED=1`
+- Sets `PLAYWRIGHT_BROWSERS_PATH` (auto-detected), `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8`, `PYTHONUNBUFFERED=1`; uses the **system uv** default cache (`%LOCALAPPDATA%\uv\cache`)
 - Calls `uv run archive\shooter_1124.py %*`
 - Prints exit code and pauses (window stays open until a key is pressed)
 
@@ -160,7 +160,7 @@ Menu button classes (tp:1): `blue` = available, `Gray` disabled = not offered,
 |---------|--------------|--------|
 | `[X] 登入失敗` | Wrong/expired DPAPI credentials | Re-run `set_credentials.ps1` to re-enter password |
 | `[!] 找不到目標按鈕` | Page not loaded or shop/slot changed | Re-verify via `uv run src\check_next_week.py` or inspect page HTML |
-| `PermissionError` launching node.exe | `uv run` creating isolated env | Use `archive\run_shooter_1124.cmd` (shares `.uv-cache`) instead of bare `uv run` |
+| `PermissionError` launching node.exe | `uv run` creating isolated env | Use `archive\run_shooter_1124.cmd` (uses the system uv cache) instead of bare `uv run` |
 | Clock offset > 2s | Local clock drifting | Run `uv run auth.py clock`; consider enabling `w32time` auto-sync |
 | Token expires mid-countdown | ~50–90 min validity | Shooter auto-re-logins via `api_login()` and re-injects — no user action needed |
 
