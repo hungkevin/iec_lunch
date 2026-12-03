@@ -26,7 +26,7 @@ set PYTHONUTF8=1
 set PYTHONIOENCODING=utf-8
 set PYTHONUNBUFFERED=1
 
-set "UV_EXE=%LOCALAPPDATA%\hermes\bin\uv.exe"
+set "UV_EXE=%USERPROFILE%\.local\bin\uv.exe"
 if not exist "%UV_EXE%" set "UV_EXE=uv"
 
 echo.
