@@ -114,8 +114,14 @@ def find_slot(htm: str, shop: str, slot: str) -> dict | None:
 
 
 def short_date(dt_api: str) -> str:
+    """把 YYYY/MM/DD 轉成 MM/DD，保留前導零（如 12/01，不變成 12/1）。
+
+    伺服器「預訂餐點內容」表格的日期欄位格式為 MM/DD（兩位數），
+    若直接 f"{int(m)}/{int(d)}" 會把 12/01 寫成 12/1，導致與記錄表
+    不匹配，造成對帳失敗（明明已訂到卻顯示 MISS）。
+    """
     _, m, d = dt_api.split("/")
-    return f"{int(m)}/{int(d)}"
+    return f"{int(m):02d}/{int(d):02d}"
 
 
 def classify(slot: dict | None) -> str:
