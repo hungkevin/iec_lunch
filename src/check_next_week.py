@@ -44,6 +44,17 @@ def extract_shops(htm: str):
     return shops
 
 
+def _next_week_days() -> list[date]:
+    """回傳下週一到下週五的 5 個日期。"""
+    today = date.today()
+    # 找到下週一（today 之後的第一個週一）
+    days_ahead = (0 - today.weekday()) % 7
+    if days_ahead <= 0:  # 今天就是週一或已過週一，取下一個週一
+        days_ahead = 7
+    next_monday = today + timedelta(days=days_ahead)
+    return [next_monday + timedelta(days=i) for i in range(5)]
+
+
 def main() -> int:
     store = auth.load_token()
     st = auth.token_status(store)
@@ -59,13 +70,15 @@ def main() -> int:
         st = auth.token_status(store)
         print(f"新 token 有效: {st.get('valid')}")
 
+    days = _next_week_days()
+    first = days[0].strftime("%Y/%m/%d")
+    last = days[-1].strftime("%Y/%m/%d")
     print()
-    print("下週 (2026-11-23 ~ 2026-11-27) tp:1 唯讀探測")
+    print(f"下週 ({first} ~ {last}) tp:1 唯讀探測")
     print("-" * 72)
 
     all_results = {}
-    for i in range(5):
-        d = date(2026, 11, 23) + timedelta(days=i)
+    for d in days:
         dt_api = d.strftime("%Y/%m/%d")
         dt_url = d.strftime("%Y-%m-%d")
         try:
